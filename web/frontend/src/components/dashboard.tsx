@@ -1,6 +1,7 @@
 "use client";
 import { AnalysisForm } from "./analysis-form";
 import { DownloadRow } from "./download-row";
+import { DirectMediaForm } from "./direct-media-form";
 import { useDownloads } from "../hooks/use-downloads";
 export function Dashboard() {
   const { jobs, status, error, pending, action, addJob } = useDownloads();
@@ -25,8 +26,8 @@ export function Dashboard() {
                 set per download.
               </p>
               <p>
-                Files stay on this computer. Browser file delivery is not
-                available yet.
+                 Approved direct media files are delivered by your browser.
+                 YouTube metadata mode does not provide downloadable media.
               </p>
             </div>
           </details>
@@ -80,6 +81,7 @@ export function Dashboard() {
             )}
           </section>
         </div>
+        <DirectMediaForm />
         <footer>
           <span aria-hidden="true">▣</span> Local workspace · Files stay on this
           computer

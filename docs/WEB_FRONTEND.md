@@ -117,6 +117,51 @@ before deploying a preview. Public access requires separate quota-abuse
 controls and review of YouTube API developer policies. Never treat metadata
 success as media-download permission or verification success.
 
+### Direct browser downloads (approved public sources)
+
+The independent **Direct media downloads** panel saves an already published
+MP4 or WebM file in the browser. It does not use the YouTube analyzer, yt-dlp,
+the FastAPI download queue, server file storage, or a proxy. Two small CC0
+MDN video samples are included as explicitly labeled examples. The operator
+can approve additional exact public HTTPS media file URLs using the optional
+comma-separated build-time `NEXT_PUBLIC_DIRECT_MEDIA_URLS` variable. Verify
+each source's authorization and CORS support before approving it. This public
+configuration must not contain signed URLs or secrets. An unknown URL is
+rejected before any request; YouTube and its media domains are not admitted.
+
+Paste an approved file URL (or select a sample), confirm permission, then
+click **Download media file**. The browser fetches without credentials or
+referrer, rejects redirects, verifies MIME/container signature and bounds the
+transfer to 64 MiB and 120 seconds. Cancellation and failed validation do not
+save a file. The app attempts to start a browser-managed download and offers
+a manual **Save file** link if the browser requires another gesture. It does
+not claim completion of the browser's filesystem operation. The user's browser
+settings determine the destination. The in-memory file is released when the
+user clears it, changes the source, revokes consent, or leaves the page.
+
+Only MP4/WebM public direct files with CORS enabled are supported; there is no
+stream extraction, transcoding, authenticated media access, large-file streaming
+to disk, or retry through a server. Source availability, file validity, and
+browser download policies still apply. This feature does not resolve YouTube
+video extraction or grant rights to download content from a third-party service.
+
+Offline tests: `npm test`, `npm run build`, `npm run test:browser:regression`
+(full dashboard in its development profile) and `npm run test:browser:production`
+(direct-media tests in the production build).
+Run `npm run test:browser:live-media` to opt in to the real-media browser
+tests. The production validation commands build the loopback test profile and
+start the isolated controlled backend; the live command also sets
+`DIRECT_MEDIA_LIVE_SMOKE=1`. The tests verify exact sample bytes
+and MD5 checksums from the publisher. A legitimate publisher update can change
+the expected bytes; investigate before updating the reference hashes.
+
+The standalone production loopback rewrite is not the same as the established
+development dashboard's direct-backend SSE connection. The initial combined
+production browser run passed the direct-media cases but failed the legacy
+queue SSE progress assertion; the normal development dashboard regression
+passed. The direct-media and Vercel metadata-only profiles do not rely on that
+queue stream. The local-production queue stream is not newly qualified.
+
 Local development API only; there is no public deployment guarantee. No web
 playlist flow, completed-file serving, filesystem browser, cookie upload, proxy
 configuration or CAPTCHA bypass exists. YouTube verification can still block

@@ -199,6 +199,15 @@ main {
   display: grid;
   gap: 10px;
 }
+.direct-media { margin-top: 20px; }
+.direct-media form { display: grid; gap: 10px; }
+.direct-media-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.direct-media > .direct-media-actions { margin: 12px 0; }
+.direct-media form .caption { margin: 0; }
+.direct-media a { color: var(--accent); overflow-wrap: anywhere; }
+.direct-media-save { min-width: 0; }
+.direct-media-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.direct-media-progress progress { max-width: 100%; accent-color: var(--accent); }
 .analyze {
   width: 100%;
   margin-top: 3px;

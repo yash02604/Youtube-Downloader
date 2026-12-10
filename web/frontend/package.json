@@ -9,7 +9,10 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "test:browser:regression": "node tests/run-browser-validation.mjs",
+    "test:browser:production": "node tests/run-browser-validation.mjs --production",
+    "test:browser:live-media": "node tests/run-browser-validation.mjs --live-media"
   },
   "dependencies": {
     "next": "^16.4.6",
