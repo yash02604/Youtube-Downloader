@@ -1,4 +1,4 @@
-# IDM Clone - Internet Download Manager
+# Youtube Downloader - Download Manager
 
 A Tkinter download manager with HTTP downloads, queue controls, and yt-dlp-based video support.
 
@@ -106,7 +106,7 @@ pip install -r requirements.txt
 
 Run the application:
 ```bash
-python main.py
+gui.py
 ```
 
 Settings includes download location, concurrency, quality defaults, subtitle
