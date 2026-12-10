@@ -61,7 +61,7 @@ export function AnalysisForm({
     }
   }
   async function download() {
-    if (submitLock.current || !metadata) return;
+    if (submitLock.current || !metadata || metadata.metadata_only) return;
     submitLock.current = true;
     setCreating(true);
     setError("");
@@ -159,6 +159,11 @@ export function AnalysisForm({
                 : "Resolution information unavailable"}
             </p>
           </div>
+          {metadata.metadata_only ? (
+            <p role="status" className="message">
+              Official YouTube metadata only. Downloads and format selection are unavailable in this mode. For your own uploads, visit <a href="https://studio.youtube.com/" target="_blank" rel="noreferrer">YouTube Studio</a>.
+            </p>
+          ) : (<>
           <fieldset className="quality">
             <legend>Quality settings</legend>
             <label>
@@ -300,6 +305,7 @@ export function AnalysisForm({
           >
             {creating ? "Adding…" : "↓  Download"}
           </button>
+          </>)}
         </>
       ) : (
         <div className="composer-empty">

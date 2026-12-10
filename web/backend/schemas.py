@@ -116,3 +116,4 @@ class AnalyzeResponse(BaseModel):
     formats: list[FormatSummary] = Field(default_factory=list)
     subtitles: list[str] | None = None
     automatic_subtitles: list[str] | None = None
+    metadata_only: bool = False

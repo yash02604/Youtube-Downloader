@@ -14,6 +14,7 @@ class Settings:
     allowed_hosts: tuple[str, ...] = ('localhost', '127.0.0.1')
     shutdown_timeout: float = 5.0
     event_capacity: int = 128
+    metadata_only: bool = False
 
     @classmethod
     def from_env(cls):
@@ -30,4 +31,5 @@ class Settings:
                                         if urlsplit(origin).hostname))
         return cls(download_root=Path(os.environ.get('DOWNLOADER_WEB_ROOT', str(storage / 'downloads'))),
                    state_root=Path(os.environ.get('DOWNLOADER_WEB_STATE', str(storage / 'state'))),
-                   frontend_origins=origins, allowed_hosts=hosts)
+                    frontend_origins=origins, allowed_hosts=hosts,
+                    metadata_only=os.environ.get('DOWNLOADER_WEB_MODE') == 'metadata')

@@ -15,6 +15,7 @@ export const audioQualities = [
 export type Action = "pause" | "resume" | "cancel" | "remove";
 export interface Metadata {
   title: string | null;
+  metadata_only?: boolean;
   channel?: string | null;
   uploader?: string | null;
   duration?: number | null;
@@ -93,6 +94,11 @@ const analysisErrorMessages = {
   PO_TOKEN_GENERATION_FAILED: "YouTube playback verification could not be completed.",
   UPSTREAM_REJECTED: "YouTube rejected the video analysis request.",
   ANALYSIS_FAILED: "The video could not be analyzed.",
+  METADATA_NOT_CONFIGURED: "The official metadata API is not configured on this server.",
+  METADATA_QUOTA: "The official metadata API quota is exhausted. Try again after the quota resets.",
+  METADATA_DENIED: "The official metadata API denied this request.",
+  METADATA_UNAVAILABLE: "The official metadata API is unavailable.",
+  METADATA_NOT_FOUND: "The video is not available through the official metadata API.",
 } as const;
 type AnalysisErrorCode = keyof typeof analysisErrorMessages;
 export class ApiError extends Error {
@@ -153,7 +159,7 @@ async function request<T>(
 }
 export const api = {
   health: (signal?: AbortSignal) =>
-    request<{ status: string }>("/api/health", "GET", undefined, signal),
+    request<{ status: string; scope?: string }>("/api/health", "GET", undefined, signal),
   analyze: (url: string, signal?: AbortSignal) =>
     request<Metadata>("/api/analyze", "POST", { url }, signal),
   list: (signal?: AbortSignal) =>

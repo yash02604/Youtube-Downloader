@@ -102,6 +102,21 @@ Backend tests require the optional backend dependencies. Windows async/local HTT
 fixtures require loopback networking allowed in the execution environment.
 
 ## Limitations
+
+### Optional official metadata-only mode
+
+Set `DOWNLOADER_WEB_MODE=metadata` and configure `YOUTUBE_DATA_API_KEY`
+in the backend environment (never in NEXT_PUBLIC variables or Git). Enable
+YouTube Data API v3 in Google Cloud and restrict the key to that API. Use
+the default free quota; monitor quota consumption. This opt-in mode uses
+the documented videos.list API for title, channel, thumbnail and duration.
+It does not invoke yt-dlp, start download workers, restore jobs, provide
+media formats or permit download creation. Existing downloader mode is
+unchanged when the flag is absent. Configure and validate the key privately
+before deploying a preview. Public access requires separate quota-abuse
+controls and review of YouTube API developer policies. Never treat metadata
+success as media-download permission or verification success.
+
 Local development API only; there is no public deployment guarantee. No web
 playlist flow, completed-file serving, filesystem browser, cookie upload, proxy
 configuration or CAPTCHA bypass exists. YouTube verification can still block

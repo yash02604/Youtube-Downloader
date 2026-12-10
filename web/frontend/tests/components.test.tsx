@@ -11,6 +11,16 @@ function submit() {
   fireEvent.click(screen.getByRole("button", { name: "Analyze" }));
 }
 describe("analysis form", () => {
+  it("shows official metadata without enabling download actions", async () => {
+    vi.spyOn(api, "analyze").mockResolvedValue({ title: "Official metadata", metadata_only: true, formats: [] });
+    const create = vi.spyOn(api, "create");
+    render(<AnalysisForm onCreated={vi.fn()} />);
+    submit();
+    await screen.findByText("Official metadata");
+    expect(screen.queryByLabelText("Video quality")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", {name: /Download$/})).not.toBeInTheDocument();
+    expect(create).not.toHaveBeenCalled();
+  });
   it("shows loading, analysis preview, and submits selected backend options", async () => {
     let resolve: (value: {
       title: string;

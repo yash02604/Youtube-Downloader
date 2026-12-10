@@ -18,6 +18,7 @@ from .settings import Settings
 from .schemas import AnalyzeRequest, AnalyzeResponse, DownloadRequest, public_metadata, public_snapshot
 from .events import event_stream
 from .youtube_analysis import analyze_public_youtube, classify_error, MESSAGES
+from .official_metadata import read_public_metadata, MetadataError
 
 logger = logging.getLogger(__name__)
 
@@ -31,6 +32,11 @@ def create_app(settings=None, service=None, analyzer=None):
 
     @asynccontextmanager
     async def lifespan(app):
+        if settings.metadata_only:
+            # Never instantiate or restore download workers in official metadata mode.
+            app.state.service = None
+            yield
+            return
         if service is None:
             settings.download_root.mkdir(parents=True, exist_ok=True)
             settings.state_root.mkdir(parents=True, exist_ok=True)
@@ -92,6 +98,8 @@ def create_app(settings=None, service=None, analyzer=None):
             raise HTTPException(503, 'Service unavailable') from None
 
     def current(request, download_id):
+        if settings.metadata_only:
+            raise HTTPException(404, 'Download not found')
         info = invoke(request.app.state.service.get_download, download_id)
         if info is None:
             raise HTTPException(404, 'Download not found')
@@ -99,10 +107,16 @@ def create_app(settings=None, service=None, analyzer=None):
 
     @app.get('/api/health')
     def health():
-        return {'status': 'ok', 'scope': 'local-development'}
+        return {'status': 'ok', 'scope': 'metadata-only' if settings.metadata_only else 'local-development'}
 
     @app.post('/api/analyze', response_model=AnalyzeResponse)
     async def analyze_url(body: AnalyzeRequest):
+        if settings.metadata_only:
+            try:
+                info = await run_in_threadpool(read_public_metadata, body.url)
+            except MetadataError as exc:
+                return JSONResponse({'code': exc.code}, status_code=exc.status)
+            return public_metadata(info) | {'metadata_only': True}
         try:
             info = await run_in_threadpool(analyze, body.url)
         except Exception as exc:
@@ -115,6 +129,8 @@ def create_app(settings=None, service=None, analyzer=None):
 
     @app.post('/api/downloads', status_code=201)
     def add_download(body: DownloadRequest, request: Request):
+        if settings.metadata_only:
+            raise HTTPException(403, 'Downloads are disabled in metadata-only mode')
         # Recheck the real configured root even for injected test services.
         invoke(policy.resolve, body.destination)
         options = body.model_dump(exclude={'url', 'destination', 'filename'})
@@ -124,6 +140,8 @@ def create_app(settings=None, service=None, analyzer=None):
 
     @app.get('/api/downloads')
     def downloads(request: Request):
+        if settings.metadata_only:
+            return []
         return [public_snapshot(info) for info in invoke(request.app.state.service.list_downloads)]
 
     @app.get('/api/downloads/{download_id}')
@@ -167,6 +185,8 @@ def create_app(settings=None, service=None, analyzer=None):
 
     @app.get('/api/events')
     async def events(request: Request):
+        if settings.metadata_only:
+            raise HTTPException(403, 'Download events are disabled in metadata-only mode')
         instance = request.app.state.service
         subscription = invoke(instance.subscribe, settings.event_capacity)
         return StreamingResponse(event_stream(request, instance, subscription),

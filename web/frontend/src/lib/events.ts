@@ -77,9 +77,13 @@ export function connectDownloads(
   }
   async function start() {
     try {
-      await deps.api.health(abort.signal);
+      const health = await deps.api.health(abort.signal);
       await refresh();
       if (closed) return;
+      if (health.scope === "metadata-only") {
+        handlers.status("Service connected");
+        return;
+      }
       source = deps.source();
       source.onopen = () => {
         void refresh()
