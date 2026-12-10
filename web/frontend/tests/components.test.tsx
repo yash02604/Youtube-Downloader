@@ -44,7 +44,7 @@ describe("analysis form", () => {
     );
   });
   it.each([
-    [409, "YouTube requires sign-in or verification for this video."],
+    [409, "This request conflicts with the current download state."],
     [400, "Enter a supported YouTube URL and check the download options."],
     [0, "Downloader service is not available."],
   ] as const)("shows safe analysis error %i", async (status, message) => {
@@ -52,6 +52,13 @@ describe("analysis form", () => {
     render(<AnalysisForm onCreated={vi.fn()} />);
     submit();
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
+  });
+  it("shows actionable verification guidance only for the explicit upstream code", async () => {
+    vi.spyOn(api, "analyze").mockRejectedValue(new ApiError(409, "LOGIN_REQUIRED"));
+    render(<AnalysisForm onCreated={vi.fn()} />);
+    submit();
+    expect(await screen.findByRole("alert")).toHaveTextContent("For your own uploads, use YouTube Studio");
+    expect(screen.queryByLabelText("Video quality")).not.toBeInTheDocument();
   });
 });
 describe("download rows", () => {

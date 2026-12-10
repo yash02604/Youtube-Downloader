@@ -84,7 +84,7 @@ export const API_URL = (
     : process.env.NEXT_PUBLIC_DOWNLOADER_API_URL || "http://localhost:8000"
 ).replace(/\/$/, "");
 const analysisErrorMessages = {
-  LOGIN_REQUIRED: "YouTube requires sign-in or verification for this video.",
+  LOGIN_REQUIRED: "YouTube requires sign-in or verification for this video. This app cannot complete that verification. For your own uploads, use YouTube Studio to download them.",
   JS_RUNTIME_UNAVAILABLE: "The server's YouTube JavaScript runtime is unavailable.",
   EJS_UNAVAILABLE: "The server's YouTube challenge solver is unavailable.",
   PO_TOKEN_REQUIRED: "YouTube requires additional playback verification on this server.",

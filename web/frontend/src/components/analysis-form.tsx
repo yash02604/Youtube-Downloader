@@ -3,7 +3,6 @@ import Image from "next/image";
 import { FormEvent, useRef, useState } from "react";
 import {
   api,
-  ApiError,
   audioQualities,
   DownloadInput,
   errorText,
@@ -55,11 +54,7 @@ export function AnalysisForm({
       const result = await api.analyze(url.trim());
       setMetadata(result);
     } catch (err) {
-      setError(
-        err instanceof ApiError && err.status === 409
-          ? "YouTube requires sign-in or verification for this video."
-          : errorText(err),
-      );
+      setError(errorText(err));
     } finally {
       busy.current = false;
       setAnalyzing(false);

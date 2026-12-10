@@ -33,6 +33,22 @@ starting/building to select another explicitly configured local backend. Public
 variables are bundled by Next.js. Backend CORS must match the exact frontend
 origin; the default is http://localhost:3000. Neither adapter starts the desktop.
 
+### Private standalone production mode (Windows PowerShell)
+
+Keep FastAPI bound to 127.0.0.1:8000 using the command above. From
+web/frontend, build and start the loopback-only frontend:
+
+    $env:DOWNLOADER_LOCAL_WEB = '1'
+    npm run build
+    npm run start
+
+The opt-in Next.js rewrite forwards /api requests to the local backend.
+Open http://localhost:3000. Both applications must remain running. Vercel
+builds never enable this rewrite, even if the local flag is accidentally set.
+Do not expose the unauthenticated local service through a public tunnel.
+This mode does not remove YouTube verification or guarantee media access;
+use YouTube Studio for authorized downloads of your own uploads if blocked.
+
 ## Interaction and connection model
 Analysis has a loading state and duplicate-request guard. Editing the URL clears
 the previous analysis. The backend validates links; client controls improve UX.

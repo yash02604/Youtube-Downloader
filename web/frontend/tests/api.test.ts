@@ -65,7 +65,7 @@ describe("public API helpers", () => {
     await expect(api.health()).rejects.toEqual(new ApiError(0));
   });
   it.each([
-    ["LOGIN_REQUIRED", 409, "YouTube requires sign-in or verification for this video."],
+    ["LOGIN_REQUIRED", 409, "YouTube requires sign-in or verification for this video. This app cannot complete that verification. For your own uploads, use YouTube Studio to download them."],
     ["PO_TOKEN_REQUIRED", 422, "YouTube requires additional playback verification on this server."],
     ["PO_PROVIDER_UNAVAILABLE", 503, "The server's playback verification provider is unavailable."],
     ["PO_PROVIDER_INITIALIZATION_FAILED", 503, "The server's playback verification provider could not start."],
@@ -74,7 +74,7 @@ describe("public API helpers", () => {
     ["EJS_UNAVAILABLE", 503, "The server's YouTube challenge solver is unavailable."],
     ["UPSTREAM_REJECTED", 502, "YouTube rejected the video analysis request."],
     ["ANALYSIS_FAILED", 500, "The video could not be analyzed."],
-    ["LOGIN_REQUIRED", 502, "YouTube requires sign-in or verification for this video."],
+    ["LOGIN_REQUIRED", 502, "YouTube requires sign-in or verification for this video. This app cannot complete that verification. For your own uploads, use YouTube Studio to download them."],
   ])("maps explicit analysis code %s at HTTP %i safely", async (code, status, message) => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(
       JSON.stringify({ code, message: "C:/secret token=123" }), { status: Number(status) },
