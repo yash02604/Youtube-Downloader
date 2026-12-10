@@ -11,15 +11,27 @@ function submit() {
   fireEvent.click(screen.getByRole("button", { name: "Analyze" }));
 }
 describe("analysis form", () => {
-  it("shows official metadata without enabling download actions", async () => {
+  it("keeps download controls visible and selectable in official metadata mode without creating a job", async () => {
     vi.spyOn(api, "analyze").mockResolvedValue({ title: "Official metadata", metadata_only: true, formats: [] });
     const create = vi.spyOn(api, "create");
-    render(<AnalysisForm onCreated={vi.fn()} />);
+    const created = vi.fn();
+    render(<AnalysisForm onCreated={created} />);
+    expect(screen.getByLabelText("Video quality")).toBeVisible();
+    expect(screen.getByRole("button", {name: /Download$/})).toBeVisible();
+    fireEvent.click(screen.getByRole("button", {name: /Download$/}));
+    expect(screen.getByRole("alert")).toHaveTextContent("Analyze a YouTube URL first");
     submit();
     await screen.findByText("Official metadata");
-    expect(screen.queryByLabelText("Video quality")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", {name: /Download$/})).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Video quality")).toBeEnabled();
+    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Audio Only" } });
+    expect(screen.getByLabelText("Audio quality")).toBeEnabled();
+    fireEvent.click(screen.getByText("More options"));
+    expect(screen.getByLabelText("File name (optional)")).toBeVisible();
+    expect(screen.getByLabelText("Folder inside Downloads")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", {name: /Download$/}));
+    expect(screen.getByRole("alert")).toHaveTextContent("No download was started");
     expect(create).not.toHaveBeenCalled();
+    expect(created).not.toHaveBeenCalled();
   });
   it("shows loading, analysis preview, and submits selected backend options", async () => {
     let resolve: (value: {
@@ -68,7 +80,8 @@ describe("analysis form", () => {
     render(<AnalysisForm onCreated={vi.fn()} />);
     submit();
     expect(await screen.findByRole("alert")).toHaveTextContent("For your own uploads, use YouTube Studio");
-    expect(screen.queryByLabelText("Video quality")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Video quality")).toBeVisible();
+    expect(screen.getByRole("button", { name: /Download$/ })).toBeVisible();
   });
 });
 describe("download rows", () => {

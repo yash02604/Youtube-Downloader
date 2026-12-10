@@ -111,7 +111,10 @@ YouTube Data API v3 in Google Cloud and restrict the key to that API. Use
 the default free quota; monitor quota consumption. This opt-in mode uses
 the documented videos.list API for title, channel, thumbnail and duration.
 It does not invoke yt-dlp, start download workers, restore jobs, provide
-media formats or permit download creation. Existing downloader mode is
+media formats or permit download creation. The frontend retains the existing
+Download button and selectable preferences before and after analysis in all
+modes. When media is unavailable, clicking Download reports that no job was
+started rather than hiding the controls or claiming success. Existing downloader mode is
 unchanged when the flag is absent. Configure and validate the key privately
 before deploying a preview. Public access requires separate quota-abuse
 controls and review of YouTube API developer policies. Never treat metadata

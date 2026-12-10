@@ -53,7 +53,13 @@ try {
   await page.getByLabel("YouTube URL").fill("https://www.youtube.com/watch?v=aqz-KE-bpKQ");
   await page.getByRole("button", { name: "Analyze", exact: true }).click();
   await page.getByRole("heading", { name: /Big Buck Bunny/ }).waitFor({ timeout: 20000 });
-  if (await page.getByLabel("Video quality").count() || serverWrites) throw new Error("Unexpected server download activity");
+  if (!await page.getByLabel("Video quality").isVisible()) throw new Error("Missing download settings");
+  const youtubePanel = page.getByRole("region", { name: "New download" });
+  const downloadButton = youtubePanel.getByRole("button", { name: /Download$/ });
+  if (!await downloadButton.isVisible() || !await downloadButton.isEnabled()) throw new Error("Missing download button");
+  await downloadButton.click();
+  await youtubePanel.getByRole("alert").filter({ hasText: "No download was started" }).waitFor({ timeout: 10000 });
+  if (serverWrites) throw new Error("Unexpected server download activity");
   console.log(JSON.stringify({ result: "PASS", stage, health: health.status, metadataMode: true, serverDownloadPosts: serverWrites }));
 } catch {
   console.error(`FAIL at ${stage}; no authentication headers or upstream response details are printed.`);

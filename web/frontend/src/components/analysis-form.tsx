@@ -61,7 +61,17 @@ export function AnalysisForm({
     }
   }
   async function download() {
-    if (submitLock.current || !metadata || metadata.metadata_only) return;
+    if (submitLock.current || busy.current) return;
+    setNotice("");
+    setError("");
+    if (!metadata) {
+      setError("Analyze a YouTube URL first. Your download settings will be kept.");
+      return;
+    }
+    if (metadata.metadata_only) {
+      setError("YouTube metadata is available, but this deployment has no downloadable media URL. No download was started. For your own uploads, use YouTube Studio.");
+      return;
+    }
     submitLock.current = true;
     setCreating(true);
     setError("");
@@ -159,11 +169,20 @@ export function AnalysisForm({
                 : "Resolution information unavailable"}
             </p>
           </div>
-          {metadata.metadata_only ? (
+          {metadata.metadata_only && (
             <p role="status" className="message">
-              Official YouTube metadata only. Downloads and format selection are unavailable in this mode. For your own uploads, visit <a href="https://studio.youtube.com/" target="_blank" rel="noreferrer">YouTube Studio</a>.
+              Official YouTube metadata only. You can choose your preferred settings below, but downloadable formats are not available in this deployment. For your own uploads, visit <a href="https://studio.youtube.com/" target="_blank" rel="noreferrer">YouTube Studio</a>.
             </p>
-          ) : (<>
+          )}
+        </>
+      ) : (
+        <div className="composer-empty">
+          <span className="outline-arrow" aria-hidden="true">↓</span>
+          <h3>Start with a video link</h3>
+          <p>Preview the video before adding it to the queue. You can choose your download settings at any time.</p>
+          <span className="caption">YouTube videos · Shorts · Live · Embed links</span>
+        </div>
+      )}
           <fieldset className="quality">
             <legend>Quality settings</legend>
             <label>
@@ -297,31 +316,15 @@ export function AnalysisForm({
             className="primary download"
             type="button"
             disabled={
-              creating ||
-              ((options.download_subtitles || options.embed_subtitles) &&
+              creating || analyzing ||
+              (!!metadata && !metadata.metadata_only &&
+                (options.download_subtitles || options.embed_subtitles) &&
                 !options.subtitle_languages.length)
             }
             onClick={download}
           >
             {creating ? "Adding…" : "↓  Download"}
           </button>
-          </>)}
-        </>
-      ) : (
-        <div className="composer-empty">
-          <span className="outline-arrow" aria-hidden="true">
-            ↓
-          </span>
-          <h3>Start with a video link</h3>
-          <p>
-            Preview the video and choose your quality before adding it to the
-            queue.
-          </p>
-          <span className="caption">
-            YouTube videos · Shorts · Live · Embed links
-          </span>
-        </div>
-      )}
     </section>
   );
 }
